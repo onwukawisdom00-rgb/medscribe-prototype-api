@@ -1,0 +1,16 @@
+{
+  "name": "medscribe-prototype-api",
+  "version": "0.1.0",
+  "private": true,
+  "description": "MedScribe AI prototype: the backend (Express, SQLite, Groq). Demo only, fake patient data.",
+  "engines": { "node": ">=22.13" },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "seed": "node scripts/seed-demo.js",
+    "test": "node --test --test-concurrency=1 test/*.test.js"
+  },
+  "dependencies": {
+    "express": "^5.1.0"
+  }
+}
