@@ -205,3 +205,20 @@ test('health and unknown routes', async () => {
   assert.equal((await api('GET', '/api/health')).json.ok, true);
   assert.equal((await api('GET', '/api/nope', { token: ada })).status, 404);
 });
+
+test('a recording is named by what is inside it, and AMR gets a clear message', async () => {
+  const { sniff } = require('../src/audio');
+  const mp4 = Buffer.concat([Buffer.from([0, 0, 0, 24]), Buffer.from('ftypM4A '), Buffer.alloc(20)]);
+  const amr = Buffer.from('#!AMR\n' + 'x'.repeat(40));
+  assert.equal(sniff(mp4), 'm4a');
+  assert.equal(sniff(Buffer.from('ID3' + 'x'.repeat(30))), 'mp3');
+  assert.equal(sniff(amr), 'amr');
+  assert.equal(sniff(Buffer.from('short')), null);
+
+  const calls = mock.sttCalls;
+  const r = await api('POST', `/api/patients/${adaPatient.id}/recordings`, { token: ada, raw: amr, headers: { 'Content-Type': 'audio/amr', 'X-Recording-Id': 'rec-amr-00001' } });
+  assert.equal(r.status, 415);
+  assert.equal(r.json.code, 'unsupported_audio');
+  assert.match(r.json.error, /AMR/);
+  assert.equal(mock.sttCalls, calls, 'Groq must not be called for a format it rejects');
+});

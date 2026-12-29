@@ -15,6 +15,7 @@ const glossary = require('../glossary');
 const soapService = require('../soap');
 const { deidentify } = require('../deid');
 const { ROUNDS } = require('../sample');
+const { sniff } = require('../audio');
 
 const router = express.Router();
 router.use(requireAuth);
@@ -112,8 +113,15 @@ router.post('/patients/:pid/recordings', audioParser, async (req, res) => {
   } else {
     if (!Buffer.isBuffer(req.body) || req.body.length === 0) throw new HttpError(400, 'No audio was received.', 'invalid');
     const mime = (req.headers['content-type'] || '').split(';')[0].trim().toLowerCase();
-    const ext = EXT[mime] || (mime === 'application/octet-stream' ? 'webm' : null);
-    if (!ext) throw new HttpError(415, 'This audio format is not supported.', 'unsupported_audio');
+    const real = sniff(req.body);
+    if (real === 'amr') {
+      console.error('Unreadable audio: this recorder saves AMR, which Groq does not accept.');
+      throw new HttpError(415, 'This phone recorder saves audio in a format the AI cannot read (AMR). In the recorder settings pick MP3, M4A or WAV, or type what was said.', 'unsupported_audio', { retryable: false });
+    }
+    // Trust the file's real format first, then what the phone said it was.
+    const ext = (real === 'aac' ? 'm4a' : real) || EXT[mime] || (mime === 'application/octet-stream' ? 'webm' : null);
+    if (!ext) throw new HttpError(415, 'This audio format is not supported. Use MP3, M4A or WAV, or type what was said.', 'unsupported_audio', { retryable: false });
+    if (!real) console.error(`Audio format not recognised from its bytes; trying the label (${mime}).`);
     requireGroq();
     aiLimit(req.userId);
     try {
