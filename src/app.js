@@ -7,7 +7,8 @@ const { HttpError } = require('./errors');
 
 const app = express();
 app.disable('x-powered-by');
-app.set('trust proxy', false);
+// Behind a host's proxy (TRUST_PROXY=1) the real visitor address is in a header.
+app.set('trust proxy', process.env.TRUST_PROXY ? 1 : false);
 
 app.use((req, res, next) => {
   res.set('X-Content-Type-Options', 'nosniff');

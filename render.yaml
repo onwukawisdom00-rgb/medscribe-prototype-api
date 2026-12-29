@@ -1,0 +1,23 @@
+# Free hosting on Render: one address for the website and the backend.
+# The GROQ_API_KEY is typed in Render's own settings page, never in this file.
+services:
+  - type: web
+    name: medscribe-prototype
+    runtime: node
+    plan: free
+    buildCommand: npm install && npm run build-web
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_VERSION
+        value: 22.14.0
+      - key: WEB_DIST
+        value: web/dist
+      - key: SEED_DEMO
+        value: "1"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: SESSION_SECRET
+        generateValue: true
+      - key: GROQ_API_KEY
+        sync: false

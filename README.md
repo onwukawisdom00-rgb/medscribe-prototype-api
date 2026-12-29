@@ -83,3 +83,18 @@ They have **not** been run against the real Groq: that needs your key.
 - Sign-in uses a token in a header, valid for 7 days. The database file is `data/prototype.db` (not committed).
 - This prototype keeps one glossary per doctor, copied from the main MedScribe glossary when they sign up.
 - Not built (on purpose, it is a prototype): email verification, password reset, payments, backups, a hosted version.
+
+## Free online link (Render), so it works without your laptop
+
+`render.yaml` in this repo sets up one free Render service that serves the website and the backend on one `https`
+address (so the phone microphone works too).
+
+1. On render.com sign in with GitHub, choose **New > Blueprint**, pick this repository, and apply.
+2. When it asks for `GROQ_API_KEY`, paste your key there (Render's own page, never in GitHub).
+3. Wait for the first deploy (a few minutes). Your link is `https://medscribe-prototype-xxxx.onrender.com`.
+
+Things to know about the free plan:
+- It **sleeps after 15 minutes** without visitors. Open the link about 5 minutes before the pitch and wait for the page.
+- It **forgets its files whenever it restarts**, so accounts and notes you make are lost. The fake demo doctor
+  (`demo@example.com` / `Demo-Pass-2027`, 3 demo patients) is recreated at every start (`SEED_DEMO=1`).
+- Fake data only. Do not share the link beyond the pitch: anyone with it can use your Groq key's quota.
